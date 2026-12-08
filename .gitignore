@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.env
+*.pyc
+reports/
+venv/
+*.xlsx
+*.pdf
+
+!demo/sample-report.pdf
