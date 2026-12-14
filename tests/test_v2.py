@@ -18,7 +18,7 @@ class V2Tests(unittest.TestCase):
     def test_crawl_and_evidence(self):
         r=audit(self.url,False,max_links=10,max_pages=2)
         self.assertEqual(len(r["pages"]),2)
-        self.assertEqual(r["version"],"2.1")
+        self.assertEqual(r["version"],"3.1")
         broken=next(l for l in r["links"] if l["state"]=="Broken")
         self.assertEqual(broken["method"],"GET")
         self.assertEqual(broken["sources"][0]["anchor"],"Missing page")

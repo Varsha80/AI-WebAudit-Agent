@@ -8,3 +8,5 @@ venv/
 *.pdf
 
 !demo/sample-report.pdf
+
+data/

@@ -1,6 +1,8 @@
 """Deterministic recommendations; no model or network calls needed."""
 from collections import Counter
 ACTIONS={
+"Horizontal layout overflow":"Reproduce at the indicated viewport width; inspect wide elements and fixed widths, constrain content to its container, and retest at that width.",
+"Rendered images failed to load":"Check the image response and URL in a normal browser; confirm the image is available and renders without audit restrictions.",
 "Broken link":"Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest.",
 "Link requires review":"Open the destination manually and check redirects, authorization, and network conditions before classifying it as broken.",
 "Browser JavaScript errors":"Reproduce in a normal browser with DevTools Console and Network open; locate the stack and fix the underlying script or request.",

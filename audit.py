@@ -1,9 +1,11 @@
 """Bounded read-only website QA. All results are observations, not certifications."""
 import os, time, json, base64, re
 from collections import Counter, deque
-from urllib.parse import urljoin, urlsplit, urldefrag, quote, parse_qsl
+from urllib.parse import urljoin, urlsplit, urldefrag, quote, parse_qsl, unquote
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler, urlopen
 from recommendations import remediation, local_summary
+from ai_review import model_advice, request_spec, successful_result, rules_result, MAX_OUTPUT_TOKENS, AI_TIMEOUT
+from responsive import PROFILES, LAYOUT_SCRIPT, MAX_SCREENSHOT_BYTES, result as view_result, findings as view_findings
 from urllib.error import HTTPError, URLError
 from html.parser import HTMLParser
 
@@ -27,7 +29,7 @@ def safe_link(url):
     p=urlsplit(url)
     # Avoid common state-changing and administrative GET routes.
     bad=r"(?:^|[/_-])(logout|log-out|signout|sign-out|delete|remove|unsubscribe|cart|checkout|wp-admin|wp-login|xmlrpc)(?:[./_-]|$)"
-    if re.search(bad,p.path,re.I): return False
+    if re.search(bad,unquote(p.path),re.I): return False
     return not any(k.lower() in {"action","add-to-cart","remove_item","_wpnonce","nonce","token","password","key"} for k,v in parse_qsl(p.query))
 
 class ScopedRedirect(HTTPRedirectHandler):
@@ -100,8 +102,8 @@ class Page(HTMLParser):
 
 def compact(s): return " ".join(str(s).split())[:300]
 
-def render_page(browser,url,scope,capture):
-    ctx=browser.new_context(viewport={"width":1280,"height":800},accept_downloads=False,service_workers="block")
+def render_page(browser,url,scope,capture,viewport=(1280,800)):
+    ctx=browser.new_context(viewport={"width":viewport[0],"height":viewport[1]},accept_downloads=False,service_workers="block")
     errors=[]; blocked=Counter(); tab=ctx.new_page(); note=""
     def route_handler(route):
         r=route.request
@@ -119,8 +121,8 @@ def render_page(browser,url,scope,capture):
         if len(errors)<10:
             errors.append({"message":str(e)[:500],"stack":str(getattr(e,"stack","") or "")[:1500]})
     tab.on("pageerror",on_error)
-    tab.route("**/*",route_handler)
-    if hasattr(tab,"route_web_socket"): tab.route_web_socket("**/*",lambda ws: ws.close())
+    ctx.route("**/*",route_handler)
+    if hasattr(ctx,"route_web_socket"): ctx.route_web_socket("**/*",lambda ws: ws.close())
     try:
         response=tab.goto(url,wait_until="domcontentloaded",timeout=15000)
         try: tab.wait_for_load_state("load",timeout=5000)
@@ -128,11 +130,18 @@ def render_page(browser,url,scope,capture):
         if origin(tab.url)!=scope: raise ValueError("Browser navigated outside the authorized origin.")
         if response and response.status>=400: raise ValueError(f"Browser received HTTP {response.status}.")
         timing=tab.evaluate("""() => {const n=performance.getEntriesByType('navigation')[0]; if(!n)return {}; const round=x=>Math.round(x);return {ttfb_ms:round(n.responseStart-n.startTime),dom_content_loaded_ms:n.domContentLoadedEventEnd?round(n.domContentLoadedEventEnd):null,load_ms:n.loadEventEnd?round(n.loadEventEnd):null,transfer_bytes:n.transferSize,resource_count:performance.getEntriesByType('resource').length};}""")
+        try: timing["layout"]=tab.evaluate(LAYOUT_SCRIPT)
+        except Exception: note+=" Layout measurement unavailable."
         html=tab.content()
         if len(html)>MAX_HTML: raise ValueError("Rendered HTML exceeded audit size limit.")
         shot=None
         if capture:
-            try: shot=base64.b64encode(tab.screenshot(type="jpeg",quality=70,timeout=5000)).decode()
+            try:
+                for quality in (65,40,20):
+                    raw=tab.screenshot(type="jpeg",quality=quality,timeout=5000)
+                    if len(raw)<=MAX_SCREENSHOT_BYTES:
+                        shot=base64.b64encode(raw).decode(); break
+                if shot is None: note+=" Screenshot exceeded storage limit."
             except Exception: note+=" Screenshot failed."
         return html,tab.url,shot,errors,timing,note,response.status if response else None,dict(blocked)
     finally: ctx.close()
@@ -181,7 +190,9 @@ def inspect_page(url, fetched, browser=None, capture=False):
         except ValueError: continue
     return {"url":final,"title":page.title.strip() or "Untitled","status":fetched["status"],"latency":fetched["ms"],"render":render,"browser_note":note,"findings":findings,"forms":page.forms,"buttons":page.buttons,"images":len(page.images),"errors":errors,"screenshot":screenshot,"screenshot_mime":"image/jpeg","performance":timing,"browser_status":browser_status,"blocked_requests":blocked,"candidates":candidates}
 
-def audit(url,browser=True,max_links=15,max_pages=1):
+def audit(url,browser=True,max_links=15,max_pages=1,responsive=False):
+    if type(browser)!=bool or type(responsive)!=bool: raise ValueError("Browser and responsive options must be boolean.")
+    if responsive and not browser: raise ValueError("Responsive viewport testing requires Chromium.")
     url=validate_url(url); scope=origin(url)
     if not safe_link(url): raise ValueError("Excluded potentially state-changing or administrative route.")
     if type(max_links)!=int or not 1<=max_links<=MAX_LINKS: raise ValueError("Link limit must be 1–100.")
@@ -209,7 +220,24 @@ def audit(url,browser=True,max_links=15,max_pages=1):
             final=fetched["url"]
             if any(p["url"]==final for p in pages): continue
             visited.add(final)
-            p=inspect_page(current,fetched,chromium,capture=not pages)
+            p=inspect_page(current,fetched,chromium,capture=responsive or not pages)
+            if responsive:
+                views=[]
+                for profile, viewport in PROFILES.items():
+                    if not chromium or p["render"]!="Chromium":
+                        view=view_result(profile,note=p["browser_note"] or browser_note or "Chromium unavailable.")
+                    elif profile=="Desktop":
+                        view=view_result(profile,p["performance"],p["screenshot"],p["browser_note"])
+                    else:
+                        try:
+                            _, actual, shot, _, timing, note, _, blocked=render_page(chromium,current,scope,True,viewport)
+                            if actual!=p["url"]: raise ValueError("Viewport redirected to a different page.")
+                            view=view_result(profile,timing,shot,note)
+                            if blocked: view["note"]+=" Restricted requests: "+str(blocked)
+                        except Exception as exc: view=view_result(profile,note=str(exc)[:240])
+                    views.append(view)
+                    p["findings"].extend(view_findings(p["url"],view))
+                p["viewports"]=views
             if browser_note: p["browser_note"]=browser_note
             pages.append(p)
             for source in p.pop("candidates"):
@@ -233,39 +261,51 @@ def audit(url,browser=True,max_links=15,max_pages=1):
         findings=[f for p in pages for f in p["findings"]]
         for l in links.values():
             if l["state"]!="OK":
-                findings.append({"severity":"High" if l["state"]=="Broken" else "Medium","title":"Broken link" if l["state"]=="Broken" else "Link requires review","detail":f"HTTP {l['status'] or 'network error'}: {l['url']}","page":l["sources"][0]["source"],"evidence":l["sources"],"recommendation":remediation("Broken link" if l["state"]=="Broken" else "Link requires review")})
+                findings.append({"severity":"High" if l["state"]=="Broken" else "Medium","title":"Broken link" if l["state"]=="Broken" else "Link requires review","detail":f"HTTP {l['status'] or 'network error'}: {l['url']}","page":l["sources"][0]["source"],"destination":l["url"],"evidence":l["sources"],"recommendation":remediation("Broken link" if l["state"]=="Broken" else "Link requires review")})
         first=pages[0]
-        return {**first,"version":"2.1","pages":pages,"findings":findings,"links":list(links.values()),"skipped":len(skipped),"scope":{"max_links":max_links,"max_pages":max_pages,"pages_audited":len(pages),"origin":url,"crawl_attempted":len(visited),"crawl_notes":crawl_notes}}
+        return {**first,"version":"3.1","pages":pages,"findings":findings,"links":list(links.values()),"skipped":len(skipped),"scope":{"target":url,"browser":browser,"responsive":responsive,"max_links":max_links,"max_pages":max_pages,"pages_audited":len(pages),"origin":url,"crawl_attempted":len(visited),"crawl_notes":crawl_notes}}
     finally:
         if chromium: chromium.close()
         if manager: manager.stop()
 
 def report(audit_result,provider="gemini"):
-    fallback=local_summary(audit_result)
-    if provider=="rules": return {"mode":"Local rule-based summary (no AI)","text":fallback}
-    facts={"counts":dict(Counter(x["severity"] for x in audit_result["findings"])),"checks":dict(Counter(x["title"] for x in audit_result["findings"]))}
-    prompt="You are a QA analyst. Use only these measured facts (no invented details). Give prioritized recommendations and three manual verification steps. Network errors marked review may be caused by audit restrictions.\n"+json.dumps(facts)
+    if provider=="rules": return rules_result(audit_result)
+    if provider not in ("ollama","gemini"): raise ValueError("Unknown analysis provider.")
+    if not audit_result["findings"]:
+        return rules_result(audit_result,mode="Local summary (AI not needed)",note="No findings to send to AI.",status="skipped")
+    prompt,schema,allowed=request_spec(audit_result)
     if provider=="ollama":
-        model=os.getenv("OLLAMA_MODEL","llama3.2:1b").strip()
+        model=os.getenv("OLLAMA_MODEL","qwen2.5:1.5b").strip()
         if not model or "cloud" in model.lower():
-            return {"mode":"Local summary (Ollama unavailable)","text":fallback,"note":"Choose a downloaded local model, not a cloud model."}
+            return rules_result(audit_result,mode="Local summary (Ollama unavailable)",note="Choose a downloaded local model, not a cloud model.",status="fallback")
+        start=time.perf_counter()
         try:
-            # Only the local Ollama endpoint; no proxy and no automatic model download.
-            payload=json.dumps({"model":model,"prompt":prompt,"stream":False,"options":{"temperature":0.2,"num_predict":400}}).encode()
+            payload=json.dumps({"model":model,"prompt":prompt,"stream":False,"format":schema,
+                                "options":{"temperature":0.0,"num_predict":MAX_OUTPUT_TOKENS,"num_ctx":4096}}).encode()
             req=Request("http://127.0.0.1:11434/api/generate",data=payload,headers={"Content-Type":"application/json"})
-            with build_opener(ProxyHandler({}),ScopedRedirect(origin(req.full_url))).open(req,timeout=120) as res: result=json.load(res)
-            output=result.get("response","").strip()
-            if not output: raise ValueError("Empty model response.")
-            return {"mode":"Ollama local AI","model":model,"text":output,"note":"AI suggestions are advisory."}
+            with build_opener(ProxyHandler({}),ScopedRedirect(origin(req.full_url))).open(req,timeout=AI_TIMEOUT) as res: result=json.load(res)
         except Exception:
-            return {"mode":"Local summary (Ollama unavailable)","text":fallback,"note":"Start Ollama and download the configured local model first. No paid API was called."}
-    if provider!="gemini": raise ValueError("Unknown analysis provider.")
+            return rules_result(audit_result,mode="Local summary (Ollama unavailable)",model=model,elapsed=time.perf_counter()-start,
+                note="Ollama request failed or timed out. Check the local service and downloaded model. No paid API was called.",status="fallback")
+        try:
+            if not isinstance(result,dict) or result.get("done") is not True or result.get("done_reason")=="length": raise ValueError("Generation incomplete.")
+            return successful_result(audit_result,"Ollama local AI",model,result.get("response"),allowed,time.perf_counter()-start)
+        except (ValueError,TypeError):
+            return rules_result(audit_result,mode="Local summary (AI response incomplete or invalid)",model=model,elapsed=time.perf_counter()-start,
+                note="The local model did not return complete valid advice. Raw model output was discarded and measured findings were retained.",status="fallback")
     key=os.getenv("GEMINI_API_KEY"); model=os.getenv("GEMINI_MODEL")
-    if not key or not model: return {"mode":"Local summary","text":fallback,"note":"Gemini not configured."}
+    if not key or not model: return rules_result(audit_result,mode="Local summary",note="Gemini not configured.",status="fallback")
+    start=time.perf_counter()
     try:
         req=Request("https://generativelanguage.googleapis.com/v1beta/models/"+quote(model,safe="")+":generateContent",data=json.dumps({"contents":[{"parts":[{"text":prompt}]}]}).encode(),headers={"Content-Type":"application/json","x-goog-api-key":key})
         with urlopen(req,timeout=25) as res: result=json.load(res)
-        output="\n".join(p["text"] for p in result["candidates"][0]["content"]["parts"] if "text" in p and not p.get("thought"))
-        if not output.strip(): raise ValueError("Empty result")
-        return {"mode":"Gemini AI","text":output,"note":"AI suggestions are advisory."}
-    except Exception: return {"mode":"Local summary (AI unavailable)","text":fallback}
+        candidate=result["candidates"][0]
+        output="\n".join(p["text"] for p in candidate["content"]["parts"] if "text" in p and not p.get("thought"))
+    except Exception:
+        return rules_result(audit_result,mode="Local summary (AI unavailable)",model=model,elapsed=time.perf_counter()-start,status="fallback")
+    try:
+        if candidate.get("finishReason") not in (None,"STOP"): raise ValueError("Generation incomplete.")
+        return successful_result(audit_result,"Gemini AI",model,output,allowed,time.perf_counter()-start)
+    except (ValueError,TypeError):
+        return rules_result(audit_result,mode="Local summary (AI response incomplete or invalid)",model=model,elapsed=time.perf_counter()-start,
+            note="Model output was discarded; rule-based advice is shown.",status="fallback")

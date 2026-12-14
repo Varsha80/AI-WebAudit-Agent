@@ -14,7 +14,7 @@ class MoreTests(unittest.TestCase):
         self.assertIn("no AI",r["mode"]);self.assertIn("restore/redirect",r["text"])
     def test_ollama_mock(self):
         with patch.dict(os.environ,{"OLLAMA_MODEL":"llama3.2:1b"}),patch("audit.build_opener") as op:
-            op.return_value.open.return_value.__enter__.return_value=io.BytesIO(b'{"response":"Fix the broken link."}')
+            op.return_value.open.return_value.__enter__.return_value=io.BytesIO(json.dumps({"done":True,"done_reason":"stop","response":json.dumps({"summary":"Review the broken link.","suggestions":[{"check":"Broken link","verification":"Verify link in browser."}]})}).encode())
             r=report(self.data,"ollama")
             self.assertEqual(r["mode"],"Ollama local AI")
             req=op.return_value.open.call_args.args[0]

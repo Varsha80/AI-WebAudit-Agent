@@ -1,8 +1,8 @@
 {
-  "url": "http://127.0.0.1:38639/demo",
+  "url": "http://127.0.0.1:42489/demo",
   "title": "Sample shop | QA fixture",
   "status": 200,
-  "latency": 5,
+  "latency": 12,
   "render": "HTML only",
   "browser_note": "",
   "findings": [
@@ -10,44 +10,48 @@
       "severity": "Medium",
       "title": "Missing document language",
       "detail": "Set the html lang attribute.",
-      "page": "http://127.0.0.1:38639/demo",
+      "page": "http://127.0.0.1:42489/demo",
       "evidence": [],
-      "recommendation": "Set the html lang attribute to the page's primary language."
+      "recommendation": "Set the html lang attribute to the page's primary language.",
+      "fingerprint": "0a03876fdb3390e49667"
     },
     {
       "severity": "Low",
       "title": "Missing meta description",
       "detail": "Add a concise meta description.",
-      "page": "http://127.0.0.1:38639/demo",
+      "page": "http://127.0.0.1:42489/demo",
       "evidence": [],
-      "recommendation": "Add a concise, unique description of the page content."
+      "recommendation": "Add a concise, unique description of the page content.",
+      "fingerprint": "1cce423bc8b38f9449ed"
     },
     {
       "severity": "Medium",
       "title": "Missing responsive viewport",
       "detail": "Add a viewport meta tag.",
-      "page": "http://127.0.0.1:38639/demo",
+      "page": "http://127.0.0.1:42489/demo",
       "evidence": [],
-      "recommendation": "Add a responsive viewport meta tag and check the layout at mobile sizes."
+      "recommendation": "Add a responsive viewport meta tag and check the layout at mobile sizes.",
+      "fingerprint": "bc84d20494cfdd2ff5d9"
     },
     {
       "severity": "Medium",
       "title": "Images without alt attributes",
       "detail": "1 image(s). Decorative images may use empty alt text.",
-      "page": "http://127.0.0.1:38639/demo",
+      "page": "http://127.0.0.1:42489/demo",
       "evidence": [
         {
           "element": "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\">",
           "line": 1
         }
       ],
-      "recommendation": "Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images."
+      "recommendation": "Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images.",
+      "fingerprint": "6cb444ac45926cbe30fb"
     },
     {
       "severity": "Medium",
       "title": "Potential unlabeled form controls",
       "detail": "1 control(s) lack a recognized label; verify accessible names manually.",
-      "page": "http://127.0.0.1:38639/demo",
+      "page": "http://127.0.0.1:42489/demo",
       "evidence": [
         {
           "element": "<input id=\"email\" type=\"email\" placeholder=\"Email\">",
@@ -55,38 +59,43 @@
           "name": "email"
         }
       ],
-      "recommendation": "Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology."
+      "recommendation": "Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology.",
+      "fingerprint": "08da1a44e861d37df356"
     },
     {
       "severity": "Low",
       "title": "HTTP connection",
       "detail": "Use HTTPS for production sites; localhost demos are exempt.",
-      "page": "http://127.0.0.1:38639/demo",
+      "page": "http://127.0.0.1:42489/demo",
       "evidence": [],
-      "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt."
+      "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+      "fingerprint": "54de5b32b1830d30c02e"
     },
     {
       "severity": "Low",
       "title": "HTTP connection",
       "detail": "Use HTTPS for production sites; localhost demos are exempt.",
-      "page": "http://127.0.0.1:38639/demo/about",
+      "page": "http://127.0.0.1:42489/demo/about",
       "evidence": [],
-      "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt."
+      "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+      "fingerprint": "3c6e34a92336ec3308a2"
     },
     {
       "severity": "High",
       "title": "Broken link",
-      "detail": "HTTP 404: http://127.0.0.1:38639/demo/missing",
-      "page": "http://127.0.0.1:38639/demo",
+      "detail": "HTTP 404: http://127.0.0.1:42489/demo/missing",
+      "page": "http://127.0.0.1:42489/demo",
+      "destination": "http://127.0.0.1:42489/demo/missing",
       "evidence": [
         {
-          "url": "http://127.0.0.1:38639/demo/missing",
-          "source": "http://127.0.0.1:38639/demo",
+          "url": "http://127.0.0.1:42489/demo/missing",
+          "source": "http://127.0.0.1:42489/demo",
           "anchor": "Missing page",
           "line": 1
         }
       ],
-      "recommendation": "Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest."
+      "recommendation": "Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest.",
+      "fingerprint": "62ff7557996004ad45b9"
     }
   ],
   "forms": 1,
@@ -98,13 +107,13 @@
   "performance": {},
   "browser_status": null,
   "blocked_requests": {},
-  "version": "2.1",
+  "version": "3.1",
   "pages": [
     {
-      "url": "http://127.0.0.1:38639/demo",
+      "url": "http://127.0.0.1:42489/demo",
       "title": "Sample shop | QA fixture",
       "status": 200,
-      "latency": 5,
+      "latency": 12,
       "render": "HTML only",
       "browser_note": "",
       "findings": [
@@ -112,44 +121,48 @@
           "severity": "Medium",
           "title": "Missing document language",
           "detail": "Set the html lang attribute.",
-          "page": "http://127.0.0.1:38639/demo",
+          "page": "http://127.0.0.1:42489/demo",
           "evidence": [],
-          "recommendation": "Set the html lang attribute to the page's primary language."
+          "recommendation": "Set the html lang attribute to the page's primary language.",
+          "fingerprint": "0a03876fdb3390e49667"
         },
         {
           "severity": "Low",
           "title": "Missing meta description",
           "detail": "Add a concise meta description.",
-          "page": "http://127.0.0.1:38639/demo",
+          "page": "http://127.0.0.1:42489/demo",
           "evidence": [],
-          "recommendation": "Add a concise, unique description of the page content."
+          "recommendation": "Add a concise, unique description of the page content.",
+          "fingerprint": "1cce423bc8b38f9449ed"
         },
         {
           "severity": "Medium",
           "title": "Missing responsive viewport",
           "detail": "Add a viewport meta tag.",
-          "page": "http://127.0.0.1:38639/demo",
+          "page": "http://127.0.0.1:42489/demo",
           "evidence": [],
-          "recommendation": "Add a responsive viewport meta tag and check the layout at mobile sizes."
+          "recommendation": "Add a responsive viewport meta tag and check the layout at mobile sizes.",
+          "fingerprint": "bc84d20494cfdd2ff5d9"
         },
         {
           "severity": "Medium",
           "title": "Images without alt attributes",
           "detail": "1 image(s). Decorative images may use empty alt text.",
-          "page": "http://127.0.0.1:38639/demo",
+          "page": "http://127.0.0.1:42489/demo",
           "evidence": [
             {
               "element": "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\">",
               "line": 1
             }
           ],
-          "recommendation": "Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images."
+          "recommendation": "Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images.",
+          "fingerprint": "6cb444ac45926cbe30fb"
         },
         {
           "severity": "Medium",
           "title": "Potential unlabeled form controls",
           "detail": "1 control(s) lack a recognized label; verify accessible names manually.",
-          "page": "http://127.0.0.1:38639/demo",
+          "page": "http://127.0.0.1:42489/demo",
           "evidence": [
             {
               "element": "<input id=\"email\" type=\"email\" placeholder=\"Email\">",
@@ -157,15 +170,17 @@
               "name": "email"
             }
           ],
-          "recommendation": "Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology."
+          "recommendation": "Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology.",
+          "fingerprint": "08da1a44e861d37df356"
         },
         {
           "severity": "Low",
           "title": "HTTP connection",
           "detail": "Use HTTPS for production sites; localhost demos are exempt.",
-          "page": "http://127.0.0.1:38639/demo",
+          "page": "http://127.0.0.1:42489/demo",
           "evidence": [],
-          "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt."
+          "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+          "fingerprint": "54de5b32b1830d30c02e"
         }
       ],
       "forms": 1,
@@ -179,10 +194,10 @@
       "blocked_requests": {}
     },
     {
-      "url": "http://127.0.0.1:38639/demo/about",
+      "url": "http://127.0.0.1:42489/demo/about",
       "title": "About | Sample shop",
       "status": 200,
-      "latency": 3,
+      "latency": 6,
       "render": "HTML only",
       "browser_note": "",
       "findings": [
@@ -190,9 +205,10 @@
           "severity": "Low",
           "title": "HTTP connection",
           "detail": "Use HTTPS for production sites; localhost demos are exempt.",
-          "page": "http://127.0.0.1:38639/demo/about",
+          "page": "http://127.0.0.1:42489/demo/about",
           "evidence": [],
-          "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt."
+          "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+          "fingerprint": "3c6e34a92336ec3308a2"
         }
       ],
       "forms": 0,
@@ -208,54 +224,54 @@
   ],
   "links": [
     {
-      "url": "http://127.0.0.1:38639/demo/about",
+      "url": "http://127.0.0.1:42489/demo/about",
       "status": 200,
       "state": "OK",
-      "ms": 2,
+      "ms": 7,
       "method": "HEAD",
-      "final_url": "http://127.0.0.1:38639/demo/about",
+      "final_url": "http://127.0.0.1:42489/demo/about",
       "note": "",
       "content_type": "text/html",
       "sources": [
         {
-          "url": "http://127.0.0.1:38639/demo/about",
-          "source": "http://127.0.0.1:38639/demo",
+          "url": "http://127.0.0.1:42489/demo/about",
+          "source": "http://127.0.0.1:42489/demo",
           "anchor": "About",
           "line": 1
         }
       ]
     },
     {
-      "url": "http://127.0.0.1:38639/demo/missing",
+      "url": "http://127.0.0.1:42489/demo/missing",
       "status": 404,
       "state": "Broken",
-      "ms": 2,
+      "ms": 13,
       "method": "GET",
-      "final_url": "http://127.0.0.1:38639/demo/missing",
+      "final_url": "http://127.0.0.1:42489/demo/missing",
       "note": "Not Found",
       "content_type": "",
       "sources": [
         {
-          "url": "http://127.0.0.1:38639/demo/missing",
-          "source": "http://127.0.0.1:38639/demo",
+          "url": "http://127.0.0.1:42489/demo/missing",
+          "source": "http://127.0.0.1:42489/demo",
           "anchor": "Missing page",
           "line": 1
         }
       ]
     },
     {
-      "url": "http://127.0.0.1:38639/demo",
+      "url": "http://127.0.0.1:42489/demo",
       "status": 200,
       "state": "OK",
-      "ms": 2,
+      "ms": 5,
       "method": "HEAD",
-      "final_url": "http://127.0.0.1:38639/demo",
+      "final_url": "http://127.0.0.1:42489/demo",
       "note": "",
       "content_type": "text/html",
       "sources": [
         {
-          "url": "http://127.0.0.1:38639/demo",
-          "source": "http://127.0.0.1:38639/demo/about",
+          "url": "http://127.0.0.1:42489/demo",
+          "source": "http://127.0.0.1:42489/demo/about",
           "anchor": "Home",
           "line": 1
         }
@@ -264,15 +280,307 @@
   ],
   "skipped": 0,
   "scope": {
+    "target": "http://127.0.0.1:42489/demo",
+    "browser": false,
+    "responsive": false,
     "max_links": 15,
     "max_pages": 2,
     "pages_audited": 2,
-    "origin": "http://127.0.0.1:38639/demo",
+    "origin": "http://127.0.0.1:42489/demo",
     "crawl_attempted": 2,
     "crawl_notes": []
   },
+  "test_cases": [
+    {
+      "id": "QA-62FF755799",
+      "fingerprint": "62ff7557996004ad45b9",
+      "title": "Broken link",
+      "severity": "High",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "HTTP 404: http://127.0.0.1:42489/demo/missing",
+      "expected": "The destination is available and returns a successful response.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Locate the recorded source anchor and open the destination; verify status and access.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-08DA1A44E8",
+      "fingerprint": "08da1a44e861d37df356",
+      "title": "Potential unlabeled form controls",
+      "severity": "Medium",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "1 control(s) lack a recognized label; verify accessible names manually.",
+      "expected": "Interactive form controls have accessible names.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-0A03876FDB",
+      "fingerprint": "0a03876fdb3390e49667",
+      "title": "Missing document language",
+      "severity": "Medium",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "Set the html lang attribute.",
+      "expected": "The HTML element declares the appropriate language.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "Set the html lang attribute to the page's primary language.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-6CB444AC45",
+      "fingerprint": "6cb444ac45926cbe30fb",
+      "title": "Images without alt attributes",
+      "severity": "Medium",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "1 image(s). Decorative images may use empty alt text.",
+      "expected": "Images have appropriate alternative text attributes.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-BC84D20494",
+      "fingerprint": "bc84d20494cfdd2ff5d9",
+      "title": "Missing responsive viewport",
+      "severity": "Medium",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "Add a viewport meta tag.",
+      "expected": "The document declares an appropriate viewport.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "Add a responsive viewport meta tag and check the layout at mobile sizes.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-1CCE423BC8",
+      "fingerprint": "1cce423bc8b38f9449ed",
+      "title": "Missing meta description",
+      "severity": "Low",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "Add a concise meta description.",
+      "expected": "A concise relevant meta description is present.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "Add a concise, unique description of the page content.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-3C6E34A923",
+      "fingerprint": "3c6e34a92336ec3308a2",
+      "title": "HTTP connection",
+      "severity": "Low",
+      "page": "http://127.0.0.1:42489/demo/about",
+      "device": "",
+      "actual": "Use HTTPS for production sites; localhost demos are exempt.",
+      "expected": "Production content is available over HTTPS.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo/about in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+      "verification": "Manual confirmation required"
+    },
+    {
+      "id": "QA-54DE5B32B1",
+      "fingerprint": "54de5b32b1830d30c02e",
+      "title": "HTTP connection",
+      "severity": "Low",
+      "page": "http://127.0.0.1:42489/demo",
+      "device": "",
+      "actual": "Use HTTPS for production sites; localhost demos are exempt.",
+      "expected": "Production content is available over HTTPS.",
+      "steps": [
+        "Open http://127.0.0.1:42489/demo in a normal browser with permission.",
+        "Inspect the recorded markup or accessibility evidence using browser developer tools.",
+        "Retest after the recommended correction; record actual versus expected behavior."
+      ],
+      "recommendation": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+      "verification": "Manual confirmation required"
+    }
+  ],
+  "workflow": [
+    {
+      "stage": "Discover & crawl",
+      "status": "Complete",
+      "detail": "2 page(s) inspected within the configured scope"
+    },
+    {
+      "stage": "Verify links",
+      "status": "Complete",
+      "detail": "3 unique destinations checked"
+    },
+    {
+      "stage": "Viewport checks",
+      "status": "Not requested",
+      "detail": "0/0 viewport probes completed"
+    },
+    {
+      "stage": "Generate QA tickets",
+      "status": "Complete",
+      "detail": "8 evidence-based verification cases"
+    }
+  ],
   "summary": {
     "mode": "Local rule-based summary (no AI)",
-    "text": "Audited 2 page(s); 8 findings (1 high, 4 medium, 3 low). 1 unique link(s) returned a confirmed 404/410 during the audit. Prioritized review:\n- Broken link: Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest.\n- Missing document language: Set the html lang attribute to the page's primary language.\n- Missing responsive viewport: Add a responsive viewport meta tag and check the layout at mobile sizes.\n- Images without alt attributes: Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images.\n- Potential unlabeled form controls: Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology.\n- Missing meta description: Add a concise, unique description of the page content.\n- HTTP connection: For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.\nRe-test after fixes; single-run performance timings and heuristic findings require manual verification."
+    "status": "rules",
+    "text": "Audited 2 page(s); 8 findings (1 high, 4 medium, 3 low). 1 unique link(s) returned a confirmed 404/410 during the audit. Prioritized review:\n- Broken link: Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest.\n- Missing document language: Set the html lang attribute to the page's primary language.\n- Missing responsive viewport: Add a responsive viewport meta tag and check the layout at mobile sizes.\n- Images without alt attributes: Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images.\n- Potential unlabeled form controls: Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology.\n- Missing meta description: Add a concise, unique description of the page content.\n- HTTP connection: For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.\nRe-test after fixes; single-run performance timings and heuristic findings require manual verification.",
+    "overview": "Audited 2 page(s); 8 findings (1 high, 4 medium, 3 low). 1 unique link(s) returned a confirmed 404/410 during the audit.",
+    "suggestions": [
+      {
+        "check": "Broken link",
+        "severity": "High",
+        "count": 1,
+        "verification": "Verify the destination in a normal browser; correct the source link or restore/redirect the missing page, then retest.",
+        "source": "Rules"
+      },
+      {
+        "check": "Images without alt attributes",
+        "severity": "Medium",
+        "count": 1,
+        "verification": "Provide meaningful alternative text for informative images and empty alt attributes for purely decorative images.",
+        "source": "Rules"
+      },
+      {
+        "check": "Missing document language",
+        "severity": "Medium",
+        "count": 1,
+        "verification": "Set the html lang attribute to the page's primary language.",
+        "source": "Rules"
+      },
+      {
+        "check": "Missing responsive viewport",
+        "severity": "Medium",
+        "count": 1,
+        "verification": "Add a responsive viewport meta tag and check the layout at mobile sizes.",
+        "source": "Rules"
+      },
+      {
+        "check": "Potential unlabeled form controls",
+        "severity": "Medium",
+        "count": 1,
+        "verification": "Check the accessible name; add an associated label or suitable aria-label where missing, then test with assistive technology.",
+        "source": "Rules"
+      },
+      {
+        "check": "HTTP connection",
+        "severity": "Low",
+        "count": 2,
+        "verification": "For production, serve pages over HTTPS and redirect HTTP; local demo URLs are exempt.",
+        "source": "Rules"
+      },
+      {
+        "check": "Missing meta description",
+        "severity": "Low",
+        "count": 1,
+        "verification": "Add a concise, unique description of the page content.",
+        "source": "Rules"
+      }
+    ]
+  },
+  "audit_id": "9f3ab9f4790243c998f732c89a52e401",
+  "created_at": "2026-12-14T07:07:43.700078+00:00",
+  "regression": {
+    "baseline_id": "6efeaaa4f5ea4eacbfc4e13a2701e829",
+    "baseline_at": "2026-12-14T07:07:43.635460+00:00",
+    "counts": {
+      "Recurring": 8
+    },
+    "items": [
+      {
+        "id": "QA-0A03876FDB",
+        "title": "Missing document language",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "Medium",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-1CCE423BC8",
+        "title": "Missing meta description",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "Low",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-BC84D20494",
+        "title": "Missing responsive viewport",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "Medium",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-6CB444AC45",
+        "title": "Images without alt attributes",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "Medium",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-08DA1A44E8",
+        "title": "Potential unlabeled form controls",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "Medium",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-54DE5B32B1",
+        "title": "HTTP connection",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "Low",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-3C6E34A923",
+        "title": "HTTP connection",
+        "page": "http://127.0.0.1:42489/demo/about",
+        "device": "",
+        "severity": "Low",
+        "status": "Recurring"
+      },
+      {
+        "id": "QA-62FF755799",
+        "title": "Broken link",
+        "page": "http://127.0.0.1:42489/demo",
+        "device": "",
+        "severity": "High",
+        "status": "Recurring"
+      }
+    ],
+    "note": "Newly observed does not prove newly introduced. No longer observed means the matching check was covered and did not reproduce, not confirmed fixed. Not rechecked means coverage or verification was insufficient."
   }
 }

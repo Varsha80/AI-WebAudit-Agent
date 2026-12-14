@@ -13,6 +13,7 @@ FONTDIR=Path(__file__).parent/"fonts"
 pdfmetrics.registerFont(TTFont("AuditSans",str(FONTDIR/"DejaVuSans.ttf")))
 pdfmetrics.registerFont(TTFont("AuditSans-Bold",str(FONTDIR/"DejaVuSans-Bold.ttf")))
 from recommendations import remediation
+from ai_review import display_summary
 
 NAVY="#17354A"; TEAL="#087F75"; MUTED="#506578"; LIGHT="#EDF4F7"; INK="#172B3B"
 SEVERITY={"High":"#BC3B40","Medium":"#9D650D","Low":"#157F70"}
@@ -35,6 +36,8 @@ def evidence_lines(e):
     if not isinstance(e,dict):return [str(e)]
     if "occurrences" in e:
         return ["Duplicate ID: "+str(e.get("id",""))]+[f"Line {x.get('line','?')}: {x.get('element','')}" for x in e["occurrences"]]
+    if "element" in e and "line" not in e:
+        return ["Element: "+str(e["element"])]+[f"{k.replace('_',' ').capitalize()}: {v}" for k,v in e.items() if k!="element"]
     if "source" in e:
         return [f"Source: {e['source']}",f"Anchor: {e.get('anchor','(no text)')} | HTML line: {e.get('line','?')}"]
     if "message" in e:return ["Error: "+str(e["message"])]+(["Stack: "+str(e["stack"])] if e.get("stack") else [])
@@ -54,7 +57,7 @@ def render_pdf(data):
         return t
     def frame(canvas,doc):
         width,height=A4;canvas.saveState();canvas.setFillColor(color(NAVY));canvas.rect(0,height-8,width,8,fill=1,stroke=0)
-        canvas.setFont("AuditSans-Bold",9);canvas.drawString(48,height-33,"WEBAUDIT LAB  /  V2.1")
+        canvas.setFont("AuditSans-Bold",9);canvas.drawString(48,height-33,"WEBAUDIT LAB  /  V"+str(data.get("version","3.1")))
         canvas.setFillColor(color(MUTED));canvas.setFont("AuditSans",8);canvas.drawRightString(width-48,height-33,"WEBSITE QUALITY ASSURANCE")
         canvas.setStrokeColor(color("#D9E5EA"));canvas.line(48,42,width-48,42);canvas.setFont("AuditSans",8);canvas.drawString(48,27,"Read-only audit | Heuristic observations | Varsha S.");canvas.drawRightString(width-48,27,f"Page {doc.page}");canvas.restoreState()
     findings=sorted(data["findings"],key=lambda f:{"High":0,"Medium":1,"Low":2}.get(f["severity"],3));counts=Counter(f["severity"] for f in findings)
@@ -95,10 +98,35 @@ def render_pdf(data):
     if not findings:story.append(p("No findings recorded."))
     story.extend([p("Link verification","section"),p("All unique checked destinations are listed. Broken/review link sources appear under findings. Full source references for all links remain in JSON, HTML and Excel exports.","small")])
     story.append(tbl(["Destination","HTTP","Result","Time","Method","Refs"],[[l["url"],l["status"] or "Error",l["state"],ms(l["ms"]),l.get("method",""),len(l.get("sources",[]))] for l in links],[248,42,60,52,59,40]))
-    story.extend([p("Analysis and limitations","section"),p(data.get("summary",{}).get("mode","Local rule-based summary"),"label")])
-    for line in data.get("summary",{}).get("text","").splitlines():
+    if any(page.get("viewports") for page in data["pages"]):
+        story.extend([p("Responsive viewport checks","section"),p("Measured viewport widths and visible failed-image counts; no claim of visual correctness.","small")])
+        story.append(tbl(["Page","Viewport","Status","Overflow","Failed images"],[[page["url"],f'{v["profile"]} {v["width"]} × {v["height"]}',v["status"],(v.get("layout") or {}).get("overflow_px"),(v.get("layout") or {}).get("broken_image_count")] for page in data["pages"] for v in page.get("viewports",[])],[190,110,76,55,60]))
+    if data.get("regression"):
+        reg=data["regression"]
+        story.extend([p("Regression comparison","section"),p("Baseline: "+str(reg.get("baseline_at") or "First saved scan")),p(reg["note"],"small"),p(" | ".join(f"{k}: {v}" for k,v in reg["counts"].items()))])
+        if reg["items"]: story.append(tbl(["ID / issue","Status","Page / viewport"],[[r["id"]+" · "+r["title"],r["status"],r["page"]+" "+r["device"]] for r in reg["items"]],[170,100,217]))
+    if data.get("test_cases"):
+        story.extend([p("QA verification cases","section"),p("Generated from measured findings. Manual confirmation is required.","small")])
+        for c in data["test_cases"]:
+            case=[p(c["id"]+" | "+c["severity"]+" | "+c["title"],"issue"),p(c["page"]+" "+c["device"],"small"),p("Expected: "+c["expected"]),p("Observed: "+c["actual"])]
+            case.extend(p(f"{i}. {step}","small") for i,step in enumerate(c["steps"],1))
+            story.append(KeepTogether(case))
+    analysis=display_summary(data)
+    story.extend([p("Analysis and recommendations","section"),p(analysis.get("mode","Local rule-based summary"),"label")])
+    if analysis.get("model") or analysis.get("elapsed_seconds") is not None:
+        metadata=[]
+        if analysis.get("model"): metadata.append("Model: "+str(analysis["model"]))
+        if analysis.get("elapsed_seconds") is not None: metadata.append(f"AI request time: {analysis['elapsed_seconds']:.2f} s")
+        if analysis.get("status"): metadata.append("Status: "+analysis["status"])
+        story.append(p("  |  ".join(metadata),"small"))
+    for line in analysis.get("overview",analysis.get("text","")).splitlines():
         if line:story.append(p(line))
-    if data.get("summary",{}).get("note"):story.append(p(data["summary"]["note"],"small"))
+    if analysis.get("note"):story.append(p(analysis["note"],"small"))
+    if analysis.get("suggestions"):
+        story.append(p("Prioritized verification","section"))
+        story.append(p("Priority is derived from measured audit severity. AI advice is optional; Rules identifies the deterministic fallback.","small"))
+        story.append(tbl(["Severity","Check","Verification action","Source"],[[r.get("severity","—"),r["check"],r["verification"],r.get("source","AI")] for r in analysis["suggestions"]],[60,130,250,47]))
+    story.append(p("Limitations","section"))
     story.append(p("Browser request restrictions can cause network errors. Verify in an ordinary browser before reporting those issues as confirmed defects. No forms were submitted; scope is limited to selected pages and link budget.","small"))
     if data.get("scope"):
         sc=data["scope"];story.append(p(f"Configured scope: {sc.get('max_pages','?')} pages, {sc.get('max_links','?')} links. Unique skipped destinations: {data.get('skipped',0)}.","small"))
